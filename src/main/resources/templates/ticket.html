@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${nome}">Ticket</title>
+    <link rel="stylesheet" th:href="@{/css/ticket.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="${nome}">Estacionamento</h1>
+
+    <p th:if="${t == null}">Ticket não encontrado.</p>
+
+    <section th:if="${t != null}">
+        <img th:src="@{/images/carro_padrao.jpg}" alt="Imagem ilustrativa do veículo">
+        <h2 th:text="'Ticket nº ' + ${t.id()}">Ticket</h2>
+        <p class="status" th:classappend="${t.status().name() == 'PAGO'} ? 'pago'"
+           th:text="${t.status().name() == 'PAGO'} ? 'Pago' : 'Em aberto'">Status</p>
+        <dl>
+            <dt>Placa</dt><dd th:text="${t.placa()}"></dd>
+            <dt>Modelo</dt><dd th:text="${t.modelo()}"></dd>
+            <dt>Tipo</dt><dd th:text="${t.tipo()}"></dd>
+            <dt>Entrada</dt><dd th:text="${#temporals.format(t.entrada(), 'dd/MM/yyyy HH:mm')}"></dd>
+            <th:block th:if="${t.saida() != null}">
+                <dt>Saída</dt><dd th:text="${#temporals.format(t.saida(), 'dd/MM/yyyy HH:mm')}"></dd>
+            </th:block>
+            <dt>Permanência</dt>
+            <dd th:text="${#numbers.formatInteger((t.minutos() - t.minutos() % 60) / 60, 1)} + 'h ' + ${t.minutos() % 60} + 'min'"></dd>
+            <dt th:text="${t.status().name() == 'PAGO'} ? 'Valor pago' : 'Valor até agora'"></dt>
+            <dd th:text="'R$ ' + ${#numbers.formatDecimal(t.valor(), 1, 'POINT', 2, 'COMMA')}"></dd>
+        </dl>
+    </section>
+</main>
+</body>
+</html>
