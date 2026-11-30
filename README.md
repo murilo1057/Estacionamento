@@ -47,6 +47,14 @@ Erros: 400 campos inválidos, 401 chave errada, 404 ticket inexistente, 409 regr
 
     ABRIR PAGINA:
     Start-Process $t.ticketUrl
+
+    Registrar a saída com pagamento:
+
+    $c = Invoke-RestMethod -Uri "http://localhost:8080/api/tickets/$($t.codigo)" -Headers $h
+
+    $pagamento = @{ formaPagamento = "CREDITO"; valorConfirmado = $c.valor } | ConvertTo-Json
+
+    Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/tickets/$($t.codigo)/saida" -Headers $h -ContentType "application/json" -Body $pagamento
       
 ## No app Android
 - O QR Code deve conter o campo `ticketUrl` da resposta.
