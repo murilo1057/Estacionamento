@@ -22,7 +22,7 @@ public class TicketPageController {
 
     @GetMapping("/ticket/{codigo}")
     public String ticket(@PathVariable("codigo") String codigo, Model model, HttpServletResponse response) {
-        model.addAttribute("nome", props.nome());
+        model.addAttribute("p", props);
         try {
             model.addAttribute("t", service.consultar(codigo));
         } catch (TicketNaoEncontradoException e) {
