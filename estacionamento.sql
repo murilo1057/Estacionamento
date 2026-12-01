@@ -27,7 +27,7 @@ SET time_zone = "+00:00";
 -- Estrutura para tabela `tarifas`
 --
 
-CREATE TABLE `tarifas` (
+CREATE TABLE IF NOT EXISTS `tarifas` (
   `tipo` varchar(15) NOT NULL,
   `valor_fracao` decimal(10,2) NOT NULL,
   `minutos_fracao` int(11) NOT NULL,
@@ -39,9 +39,14 @@ CREATE TABLE `tarifas` (
 --
 
 INSERT INTO `tarifas` (`tipo`, `valor_fracao`, `minutos_fracao`, `valor_diaria`) VALUES
-('CAMINHONETE', 4.00, 30, 40.00),
-('CARRO', 4.00, 30, 40.00),
-('MOTO', 2.00, 30, 20.00);
+('CAMINHAO', 20.00, 60, 100.00),
+('CAMINHONETE', 15.00, 60, 75.00),
+('CARRO', 10.00, 60, 50.00),
+('MOTO', 8.00, 60, 40.00)
+ON DUPLICATE KEY UPDATE
+  `valor_fracao` = VALUES(`valor_fracao`),
+  `minutos_fracao` = VALUES(`minutos_fracao`),
+  `valor_diaria` = VALUES(`valor_diaria`);
 
 -- --------------------------------------------------------
 
@@ -49,7 +54,7 @@ INSERT INTO `tarifas` (`tipo`, `valor_fracao`, `minutos_fracao`, `valor_diaria`)
 -- Estrutura para tabela `tickets`
 --
 
-CREATE TABLE `tickets` (
+CREATE TABLE IF NOT EXISTS `tickets` (
   `id` bigint(20) NOT NULL,
   `codigo` varchar(32) NOT NULL,
   `placa` varchar(7) NOT NULL,
@@ -69,7 +74,30 @@ CREATE TABLE `tickets` (
 --
 
 INSERT INTO `tickets` (`id`, `codigo`, `placa`, `tipo`, `modelo`, `foto`, `entrada`, `saida`, `valor_pago`, `forma_pagamento`, `status`, `versao`) VALUES
-(1, 'dba191323e424f2ab171d82b87411bdd', 'EJG2B29', 'CARRO', 'Renault Duster', '/images/carro_padrao.jpg', '2026-11-28 19:06:13', '2026-11-28 19:08:55', 4.00, 'CREDITO', 'PAGO', 1);
+(1, 'dba191323e424f2ab171d82b87411bdd', 'EJG2B29', 'CARRO', 'Renault Duster', '/images/carro_padrao.PNG', '2026-11-28 19:06:13', '2026-11-28 19:08:55', 4.00, 'CREDITO', 'PAGO', 1)
+ON DUPLICATE KEY UPDATE
+  `placa` = VALUES(`placa`),
+  `tipo` = VALUES(`tipo`),
+  `modelo` = VALUES(`modelo`),
+  `entrada` = VALUES(`entrada`),
+  `saida` = VALUES(`saida`),
+  `valor_pago` = VALUES(`valor_pago`),
+  `forma_pagamento` = VALUES(`forma_pagamento`),
+  `status` = VALUES(`status`),
+  `versao` = VALUES(`versao`);
+
+--
+-- Atualiza fotos padrão de tickets antigos que não têm foto em /uploads/tickets/
+--
+UPDATE `tickets`
+SET `foto` = CASE `tipo`
+  WHEN 'MOTO' THEN '/images/moto_padrao.PNG'
+  WHEN 'CARRO' THEN '/images/carro_padrao.PNG'
+  WHEN 'CAMINHONETE' THEN '/images/caminhonete_padrao.PNG'
+  WHEN 'CAMINHAO' THEN '/images/caminhao_padrao.PNG'
+  ELSE `foto`
+END
+WHERE `foto` NOT LIKE '/uploads/tickets/%';
 
 --
 -- Índices para tabelas despejadas
