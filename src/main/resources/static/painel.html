@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do estacionamento</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; color: #173a6b; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Veículos no pátio</h1>
+<form id="form">
+  <input id="chave" type="password" placeholder="Chave da API" required>
+  <button>Entrar</button>
+</form>
+<p id="aviso"></p>
+<table>
+  <thead><tr><th>Nº</th><th>Placa</th><th>Modelo</th><th>Entrada</th><th>Ticket</th></tr></thead>
+  <tbody id="lista"></tbody>
+</table>
+<script>
+let chave = '';
+let timer;
+
+async function atualizar() {
+  const aviso = document.getElementById('aviso');
+  try {
+    const r = await fetch('/api/tickets/abertos', { headers: { 'X-API-KEY': chave } });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Chave incorreta' : 'Erro ' + r.status);
+    const tickets = await r.json();
+    const lista = document.getElementById('lista');
+    lista.textContent = '';
+    for (const t of tickets) {
+      const linha = lista.insertRow();
+      for (const valor of [t.id, t.placa, t.modelo, new Date(t.entrada).toLocaleString('pt-BR')]) {
+        linha.insertCell().textContent = valor;
+      }
+      const link = document.createElement('a');
+      link.href = '/ticket/' + t.codigo;
+      link.target = '_blank';
+      link.textContent = 'Abrir';
+      linha.insertCell().appendChild(link);
+    }
+    aviso.textContent = tickets.length + ' veículo(s)';
+  } catch (e) {
+    aviso.textContent = e.message;
+  }
+}
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  chave = document.getElementById('chave').value.trim();
+  clearInterval(timer);
+  atualizar();
+  timer = setInterval(atualizar, 5000);
+});
+</script>
+</body>
+</html>
