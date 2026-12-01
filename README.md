@@ -35,10 +35,23 @@ Erros: 400 campos inválidos, 401 chave errada, 404 ticket inexistente, 409 regr
 (mensagem no campo "detail").
 
 ## Teste rápido
-    curl -X POST http://localhost:8080/api/tickets/entrada \
-      -H "X-API-KEY: troque-esta-chave" -H "Content-Type: application/json" \
-      -d '{"placa":"EJG-2B29","tipo":"Carro","modelo":"Renault Duster"}'
+      POWERSHELL:
+      CONECTAR PROJETO:
+      $h = @{ "X-API-KEY" = "sua-chave" }
+      CRIAR TICKET:
+      $t = Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/tickets/entrada" -Headers $h -ContentType "application/json" -Body '{"placa":"ABC1D23","tipo":"Carro","modelo":"Renault Duster"}'
 
+    ABRIR PAGINA:
+    Start-Process $t.ticketUrl
+
+    Registrar a saída com pagamento:
+
+    $c = Invoke-RestMethod -Uri "http://localhost:8080/api/tickets/$($t.codigo)" -Headers $h
+
+    $pagamento = @{ formaPagamento = "CREDITO"; valorConfirmado = $c.valor } | ConvertTo-Json
+
+    Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/tickets/$($t.codigo)/saida" -Headers $h -ContentType "application/json" -Body $pagamento
+      
 ## No app Android
 - O QR Code deve conter o campo `ticketUrl` da resposta.
 - Na saída, o código é o último trecho da URL lida: Uri.parse(texto).getLastPathSegment()

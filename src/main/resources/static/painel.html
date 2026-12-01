@@ -6,49 +6,175 @@
 <title>Painel do estacionamento</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 16px; color: #173a6b; }
-  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  .filtros { display: flex; gap: 8px; margin: 12px 0; }
+  .filtros button {
+    padding: 6px 12px;
+    border: 1px solid #173a6b;
+    background: #fff;
+    color: #173a6b;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .filtros button.ativo {
+    background: #173a6b;
+    color: #fff;
+    font-weight: 600;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { padding: 8px 36px 8px 0; border-bottom: 1px solid #ddd; text-align: left; white-space: nowrap; }
+  th:last-child, td:last-child { padding-right: 0; }
 </style>
 </head>
 <body>
-<h1>Veículos no pátio</h1>
+<h1>Veículos no Pátio</h1>
 <form id="form">
   <input id="chave" type="password" placeholder="Chave da API" required>
   <button>Entrar</button>
 </form>
+<div class="filtros" id="filtros">
+  <button type="button" data-filtro="TODOS" class="ativo">Todos</button>
+  <button type="button" data-filtro="ABERTO">Em aberto</button>
+  <button type="button" data-filtro="PAGO">Pagos</button>
+</div>
 <p id="aviso"></p>
 <table>
-  <thead><tr><th>Nº</th><th>Placa</th><th>Modelo</th><th>Entrada</th><th>Ticket</th></tr></thead>
+  <thead>
+    <tr>
+      <th>Nº</th>
+      <th>Placa</th>
+      <th>Veículo</th>
+      <th>Modelo</th>
+      <th>Entrada</th>
+      <th>Saída</th>
+      <th>Forma de pagamento</th>
+      <th>Status</th>
+      <th>Ticket</th>
+    </tr>
+  </thead>
   <tbody id="lista"></tbody>
 </table>
 <script>
 let chave = '';
 let timer;
+let filtroAtual = 'TODOS';
+let ticketsCache = [];
+
+function formatarData(valor) {
+  if (!valor) return '—';
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? String(valor) : data.toLocaleString('pt-BR');
+}
+
+function formatarTipo(tipo) {
+  if (!tipo) return '—';
+  const mapa = {
+    CARRO: 'Carro',
+    MOTO: 'Moto',
+    CAMINHONETE: 'Caminhonete',
+    CAMINHAO: 'Caminhão',
+    CAMINHÃO: 'Caminhão',
+    UTILITARIO: 'Utilitário',
+    UTILITÁRIO: 'Utilitário'
+  };
+  return mapa[String(tipo).trim().toUpperCase()] || tipo;
+}
+
+function formatarPagamento(forma) {
+  if (!forma) return '—';
+  const formas = {
+    CREDITO: 'Crédito',
+    CRÉDITO: 'Crédito',
+    DEBITO: 'Débito',
+    DÉBITO: 'Débito',
+    PIX: 'Pix',
+    DINHEIRO: 'Dinheiro'
+  };
+  return formas[String(forma).trim().toUpperCase()] || forma;
+}
+
+function ehPago(ticket) {
+  const s = String(ticket.status || '').trim().toUpperCase();
+  if (s === 'PAGO' || s === 'PAID') return true;
+  if (typeof ticket.pago === 'boolean') return ticket.pago;
+  return Boolean(ticket.saida);
+}
+
+function formatarStatus(ticket) {
+  if (ticket.status) {
+    const s = String(ticket.status).trim().toUpperCase();
+    if (s === 'PAGO' || s === 'PAID') return 'Pago';
+    if (s === 'ABERTO' || s === 'EM_ABERTO' || s === 'EM ABERTO') return 'Em aberto';
+    return ticket.status;
+  }
+  return ehPago(ticket) ? 'Pago' : 'Em aberto';
+}
+
+function filtrarTickets(tickets) {
+  if (filtroAtual === 'PAGO') return tickets.filter(t => ehPago(t));
+  if (filtroAtual === 'ABERTO') return tickets.filter(t => !ehPago(t));
+  return tickets;
+}
+
+function renderizarTabela() {
+  const aviso = document.getElementById('aviso');
+  const lista = document.getElementById('lista');
+  const filtrados = filtrarTickets(ticketsCache);
+
+  lista.textContent = '';
+  for (const t of filtrados) {
+    const linha = lista.insertRow();
+    const colunas = [
+      t.id,
+      t.placa,
+      formatarTipo(t.tipo),
+      t.modelo,
+      formatarData(t.entrada),
+      formatarData(t.saida),
+      formatarPagamento(t.formaPagamento),
+      formatarStatus(t)
+    ];
+    for (const valor of colunas) {
+      linha.insertCell().textContent = valor;
+    }
+    const link = document.createElement('a');
+    link.href = '/ticket/' + t.codigo;
+    link.target = '_blank';
+    link.textContent = 'Abrir';
+    linha.insertCell().appendChild(link);
+  }
+  aviso.textContent = filtrados.length + ' veículo(s)';
+}
+
+async function buscarTickets() {
+  const opcoes = { headers: { 'X-API-KEY': chave } };
+  let r = await fetch('/api/tickets', opcoes);
+  if (r.status === 404) {
+    r = await fetch('/api/tickets/abertos', opcoes);
+  }
+  if (!r.ok) {
+    throw new Error(r.status === 401 ? 'Chave incorreta' : 'Erro ' + r.status);
+  }
+  return r.json();
+}
 
 async function atualizar() {
   const aviso = document.getElementById('aviso');
   try {
-    const r = await fetch('/api/tickets/abertos', { headers: { 'X-API-KEY': chave } });
-    if (!r.ok) throw new Error(r.status === 401 ? 'Chave incorreta' : 'Erro ' + r.status);
-    const tickets = await r.json();
-    const lista = document.getElementById('lista');
-    lista.textContent = '';
-    for (const t of tickets) {
-      const linha = lista.insertRow();
-      for (const valor of [t.id, t.placa, t.modelo, new Date(t.entrada).toLocaleString('pt-BR')]) {
-        linha.insertCell().textContent = valor;
-      }
-      const link = document.createElement('a');
-      link.href = '/ticket/' + t.codigo;
-      link.target = '_blank';
-      link.textContent = 'Abrir';
-      linha.insertCell().appendChild(link);
-    }
-    aviso.textContent = tickets.length + ' veículo(s)';
+    ticketsCache = await buscarTickets();
+    renderizarTabela();
   } catch (e) {
     aviso.textContent = e.message;
   }
 }
+
+document.querySelectorAll('#filtros button').forEach(botao => {
+  botao.addEventListener('click', () => {
+    filtroAtual = botao.dataset.filtro;
+    document.querySelectorAll('#filtros button').forEach(b => b.classList.remove('ativo'));
+    botao.classList.add('ativo');
+    renderizarTabela();
+  });
+});
 
 document.getElementById('form').addEventListener('submit', e => {
   e.preventDefault();

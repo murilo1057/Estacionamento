@@ -22,9 +22,10 @@ public class CargaTarifas implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         List<TabelaPreco> iniciais = List.of(
-                new TabelaPreco(TipoVeiculo.CARRO, "4.00", 30, "40.00"),
-                new TabelaPreco(TipoVeiculo.MOTO, "2.00", 30, "20.00"),
-                new TabelaPreco(TipoVeiculo.CAMINHONETE, "4.00", 30, "40.00"));
+        		new TabelaPreco(TipoVeiculo.MOTO, "8.00", 60, "40.00"),
+                new TabelaPreco(TipoVeiculo.CARRO, "10.00", 60, "50.00"),
+                new TabelaPreco(TipoVeiculo.CAMINHONETE, "15.00", 60, "75.00"),
+                new TabelaPreco(TipoVeiculo.CAMINHAO, "20.00", 60, "100.00"));
         for (TabelaPreco preco : iniciais) {
             if (!repository.existsById(preco.getTipo())) {
                 repository.save(preco);

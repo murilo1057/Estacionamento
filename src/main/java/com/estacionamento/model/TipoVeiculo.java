@@ -1,5 +1,5 @@
 package com.estacionamento.model;
 
 public enum TipoVeiculo {
-    CARRO, MOTO, CAMINHONETE
+    CARRO, MOTO, CAMINHONETE, CAMINHAO
 }

@@ -1,6 +1,7 @@
 package com.estacionamento.controller;
 
 import com.estacionamento.dto.EntradaRequest;
+import com.estacionamento.dto.FotoRequest;
 import com.estacionamento.dto.SaidaRequest;
 import com.estacionamento.dto.TicketResponse;
 import com.estacionamento.service.TicketService;
@@ -18,6 +19,11 @@ public class TicketApiController {
 
     public TicketApiController(TicketService service) {
         this.service = service;
+    }
+
+    @GetMapping
+    public List<TicketResponse> todos() {
+        return service.listarTodos();
     }
 
     @PostMapping("/entrada")
@@ -40,5 +46,11 @@ public class TicketApiController {
     public TicketResponse saida(@PathVariable("codigo") String codigo,
                                 @Valid @RequestBody SaidaRequest request) {
         return service.registrarSaida(codigo, request);
+    }
+
+    @PutMapping("/{codigo}/foto")
+    public TicketResponse atualizarFoto(@PathVariable("codigo") String codigo,
+                                      @Valid @RequestBody FotoRequest request) {
+        return service.atualizarFoto(codigo, request);
     }
 }

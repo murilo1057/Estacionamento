@@ -77,6 +77,10 @@ public class Ticket {
         this.status = StatusTicket.PAGO;
     }
 
+    public void setFoto(String foto) {
+        this.foto = foto;
+    }
+
     public Long getId() { return id; }
     public String getCodigo() { return codigo; }
     public String getPlaca() { return placa; }

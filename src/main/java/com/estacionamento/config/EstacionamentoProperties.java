@@ -7,6 +7,8 @@ public record EstacionamentoProperties(
         String baseUrl,
         String apiKey,
         String nome,
+        String endereco,
+        String telefone,
         String fuso,
         int toleranciaMinutos) {
 }
