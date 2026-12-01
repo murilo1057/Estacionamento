@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${p.nome()}">Meu Estacionamento</title>
     <link rel="stylesheet" th:href="@{/css/ticket.css}" href="../static/css/ticket.css">
+<<<<<<< HEAD
     <style>
         .acoes-foto {
             margin-top: 14px;
@@ -45,6 +46,8 @@
             }
         }
     </style>
+=======
+>>>>>>> main
 </head>
 <body>
 <main>
@@ -52,6 +55,7 @@
         <img th:src="@{/images/logo.png}" src="../static/images/logo.png" alt="Logo">
     </header>
 
+<<<<<<< HEAD
 	<section class="card">
 	    <h1 th:text="${p.nome()}">Meu Estacionamento</h1>
 
@@ -74,6 +78,21 @@
 	    <button type="button" class="no-print" onclick="window.print()" th:if="${t != null}">Download</button>
 	</section>
 
+=======
+    <section class="card">
+        <h1 th:text="${p.nome()}">Meu Estacionamento</h1>
+        <div class="campo" th:if="${p.endereco() != null}">
+            <span>Endereço:</span>
+            <strong th:text="${p.endereco()}">Rua Exemplo, 100</strong>
+        </div>
+        <div class="campo" th:if="${p.telefone() != null}">
+            <span>Telefone:</span>
+            <strong th:text="${p.telefone()}">(00) 00000-0000</strong>
+        </div>
+        <button type="button" onclick="window.print()" th:if="${t != null}">Download</button>
+    </section>
+
+>>>>>>> main
     <section class="card" th:if="${t == null}">
         <p>Ticket não encontrado.</p>
     </section>
@@ -100,10 +119,17 @@
                 <span>Tabela de Preço</span>
                 <strong>Estacionamento</strong>
             </div>
+<<<<<<< HEAD
 			<div class="campo">
 			    <span>Forma de Pagamento</span>
 			    <strong th:text="${t.formaPagamento() == null ? '—' : (#strings.toUpperCase(t.formaPagamento()) == 'CREDITO' ? 'Crédito' : (#strings.toUpperCase(t.formaPagamento()) == 'DEBITO' ? 'Débito' : (#strings.toUpperCase(t.formaPagamento()) == 'PIX' ? 'Pix' : (#strings.toUpperCase(t.formaPagamento()) == 'DINHEIRO' ? 'Dinheiro' : t.formaPagamento()))))}">—</strong>
 			</div>
+=======
+            <div class="campo">
+                <span>Forma de Pagamento</span>
+                <strong th:text="${t.formaPagamento() != null} ? ${t.formaPagamento()} : '—'">CREDITO</strong>
+            </div>
+>>>>>>> main
             <div class="campo">
                 <span th:text="${t.status().name() == 'PAGO'} ? 'Valor Serviços' : 'Valor até agora'">Valor Serviços</span>
                 <strong th:text="'R$ ' + ${#numbers.formatDecimal(t.valor(), 1, 'POINT', 2, 'COMMA')}">R$ 24,00</strong>
@@ -115,6 +141,7 @@
         </div>
 
         <div class="veiculo">
+<<<<<<< HEAD
             <img th:src="${!#strings.isEmpty(t.fotoUrl())} ? ${t.fotoUrl()} : (${t.tipo().name() == 'MOTO'} ? '/images/moto_padrao.PNG' : (${t.tipo().name() == 'CAMINHONETE'} ? '/images/caminhonete_padrao.PNG' : (${t.tipo().name() == 'CAMINHAO'} ? '/images/caminhao_padrao.PNG' : '/images/carro_padrao.PNG')))"
                  src="../static/images/carro_padrao.PNG"
                  alt="Imagem ilustrativa do veículo">
@@ -133,6 +160,14 @@
             <span class="dica-arrastar">Ou arraste e solte uma imagem aqui</span>
             <span id="statusFotoTicket"></span>
         </div>
+=======
+            <img th:src="@{/images/carro_padrao.jpg}" src="../static/images/carro_padrao.jpg" alt="Imagem ilustrativa do veículo">
+            <div class="campo">
+                <span th:text="${t.tipo()}">CARRO</span>
+                <strong th:text="${t.modelo()}">Renault Duster</strong>
+            </div>
+        </div>
+>>>>>>> main
     </section>
 </main>
 

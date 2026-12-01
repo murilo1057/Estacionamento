@@ -11,11 +11,12 @@ Variáveis: DB_USER, DB_PASSWORD, BASE_URL, API_KEY.
 Para celulares na mesma rede: BASE_URL=http://IP_DO_SEU_PC:8080
 
 ## Preços (tabela "tarifas")
-| Tipo | A cada 30 min ou fração | Diária 24h |
+| Tipo | A cada 60 min ou fração | Diária 24h |
 |---|---|---|
-| CARRO | 4,00 | 40,00 |
-| MOTO | 2,00 | 20,00 |
-| CAMINHONETE | 4,00 | 40,00 |
+| MOTO | 8,00 | 40,00 |
+| CARRO | 10,00 | 50,00 |
+| CAMINHONETE | 15,00 | 75,00 |
+| CAMINHÃO | 20,00 | 100,00 |
 
 Os valores iniciais são inseridos na primeira execução. Para mudar um preço (MySQL):
 
