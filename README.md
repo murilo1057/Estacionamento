@@ -35,10 +35,6 @@ Erros: 400 campos inválidos, 401 chave errada, 404 ticket inexistente, 409 regr
 (mensagem no campo "detail").
 
 ## Teste rápido
-    curl -X POST http://localhost:8080/api/tickets/entrada \
-      -H "X-API-KEY: troque-esta-chave" -H "Content-Type: application/json" \
-      -d '{"placa":"EJG-2B29","tipo":"Carro","modelo":"Renault Duster"}'
-
       POWERSHELL:
       CONECTAR PROJETO:
       $h = @{ "X-API-KEY" = "sua-chave" }
